@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Puzzle Game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Word Puzzle Game</h1>
+        <p>Find the hidden words!</p>
+        <div id="word-list"></div>
+        <table id="puzzle"></table>
+        <button onclick="checkSolution()">Check Solution</button>
+        <p id="result"></p>
+    </div>
+<script src="script.js"></script>
+</body>
+</html>
+
+const words = ["JAVA", "PYTHON", "HTML", "CSS", "JAVASCRIPT"];
+const gridSize = 10;
+let selectedCells = [];
+let foundWords = [];
+
+function createGrid() {
+    const table = document.getElementById("puzzle");
+    for (let i = 0; i < gridSize; i++) {
+        const row = document.createElement("tr");
+        for (let j = 0; j < gridSize; j++) {
+            const cell = document.createElement("td");
+            cell.textContent = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+            cell.dataset.row = i;
+            cell.dataset.col = j;
+            cell.addEventListener("click", () => selectCell(cell));
+            row.appendChild(cell);
+        }
+        table.appendChild(row);
+    }
+}
+
+function selectCell(cell) {
+    if (cell.classList.contains("selected")) {
+        cell.classList.remove("selected");
+        selectedCells = selectedCells.filter(c => c !== cell);
+    } else {
+        cell.classList.add("selected");
+        selectedCells.push(cell);
+    }
+}
+
+function placeWords() {
+    words.forEach(word => {
+        let placed = false;
+        while (!placed) {
+            const dir = Math.random() < 0.5 ? "H" : "V";
+            const row = Math.floor(Math.random() * gridSize);
+            const col = Math.floor(Math.random() * gridSize);
+
+            if (canPlace(word, row, col, dir)) {
+                for (let i = 0; i < word.length; i++) {
+                    const r = dir === "H" ? row : row + i;
+                    const c = dir === "H" ? col + i : col;
+                    document.querySelector(`td[data-row='${r}'][data-col='${c}']`).textContent = word[i];
+                }
+                placed = true;
+            }
+        }
+    });
+}
+
+function canPlace(word, row, col, dir) {
+    if (dir === "H" && col + word.length > gridSize) return false;
+    if (dir === "V" && row + word.length > gridSize) return false;
+    for (let i = 0; i < word.length; i++) {
+        const r = dir === "H" ? row : row + i;
+        const c = dir === "H" ? col + i : col;
+        const cell = document.querySelector(`td[data-row='${r}'][data-col='${c}']`);
+        if (cell.textContent !== "" && cell.textContent !== word[i]) return false;
+    }
+    return true;
+}
+
+function displayWordList() {
+    const wordListDiv = document.getElementById("word-list");
+    wordListDiv.innerHTML = "Words: " + words.join(", ");
+}
+
+function checkSolution() {
+    const selectedWord = selectedCells.map(c => c.textContent).join("");
+    if (words.includes(selectedWord) && !foundWords.includes(selectedWord)) {
+        foundWords.push(selectedWord);
+        selectedCells.forEach(c => c.classList.add("found"));
+        document.getElementById("result").textContent = `Found: ${foundWords.join(", ")}`;
+        selectedCells = [];
+    } else {
+        selectedCells.forEach(c => c.classList.remove("selected"));
+        selectedCells = [];
+        document.getElementById("result").textContent = "Try again!";
+    }
+}
+
+createGrid();
+placeWords();
+displayWordList();
+
+const words = ["JAVA", "PYTHON", "HTML", "CSS", "JAVASCRIPT"];
+const gridSize = 10;
+let selectedCells = [];
+let foundWords = [];
+
+function createGrid() {
+    const table = document.getElementById("puzzle");
+    for (let i = 0; i < gridSize; i++) {
+        const row = document.createElement("tr");
+        for (let j = 0; j < gridSize; j++) {
+            const cell = document.createElement("td");
+            cell.textContent = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+            cell.dataset.row = i;
+            cell.dataset.col = j;
+            cell.addEventListener("click", () => selectCell(cell));
+            row.appendChild(cell);
+        }
+        table.appendChild(row);
+    }
+}
+
+function selectCell(cell) {
+    if (cell.classList.contains("selected")) {
+        cell.classList.remove("selected");
+        selectedCells = selectedCells.filter(c => c !== cell);
+    } else {
+        cell.classList.add("selected");
+        selectedCells.push(cell);
+    }
+}
+
+function placeWords() {
+    words.forEach(word => {
+        let placed = false;
+        while (!placed) {
+            const dir = Math.random() < 0.5 ? "H" : "V";
+            const row = Math.floor(Math.random() * gridSize);
+            const col = Math.floor(Math.random() * gridSize);
+
+            if (canPlace(word, row, col, dir)) {
+                for (let i = 0; i < word.length; i++) {
+                    const r = dir === "H" ? row : row + i;
+                    const c = dir === "H" ? col + i : col;
+                    document.querySelector(`td[data-row='${r}'][data-col='${c}']`).textContent = word[i];
+                }
+                placed = true;
+            }
+        }
+    });
+}
+
+function canPlace(word, row, col, dir) {
+    if (dir === "H" && col + word.length > gridSize) return false;
+    if (dir === "V" && row + word.length > gridSize) return false;
+    for (let i = 0; i < word.length; i++) {
+        const r = dir === "H" ? row : row + i;
+        const c = dir === "H" ? col + i : col;
+        const cell = document.querySelector(`td[data-row='${r}'][data-col='${c}']`);
+        if (cell.textContent !== "" && cell.textContent !== word[i]) return false;
+    }
+    return true;
+}
+
+function displayWordList() {
+    const wordListDiv = document.getElementById("word-list");
+    wordListDiv.innerHTML = "Words: " + words.join(", ");
+}
+
+function checkSolution() {
+    const selectedWord = selectedCells.map(c => c.textContent).join("");
+    if (words.includes(selectedWord) && !foundWords.includes(selectedWord)) {
+        foundWords.push(selectedWord);
+        selectedCells.forEach(c => c.classList.add("found"));
+        document.getElementById("result").textContent = `Found: ${foundWords.join(", ")}`;
+        selectedCells = [];
+    } else {
+        selectedCells.forEach(c => c.classList.remove("selected"));
+        selectedCells = [];
+        document.getElementById("result").textContent = "Try again!";
+    }
+}
+
+createGrid();
+placeWords();
+displayWordList();
+
